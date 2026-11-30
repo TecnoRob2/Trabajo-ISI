@@ -1,0 +1,36 @@
+{
+  "format" : "gensynth-project",
+  "version" : "1.0.0",
+  "exportedAt" : "2026-11-30T14:45:01.527137600Z",
+  "groups" : [ {
+    "id" : "ee104e76-514a-4c64-906b-867e8717ef99",
+    "name" : "Pacientes",
+    "description" : "",
+    "enabled" : true,
+    "threads" : 1,
+    "outputMode" : "parallel",
+    "sequentialOrder" : "flow",
+    "flows" : [ ],
+    "createdAt" : "2026-11-30T14:45:01.527137600Z",
+    "updatedAt" : "2026-11-30T14:45:01.527137600Z"
+  }, {
+    "id" : "999c1ec5-b620-4c75-a642-299de482cdb3",
+    "name" : "Doctores",
+    "description" : "",
+    "enabled" : true,
+    "threads" : 1,
+    "outputMode" : "parallel",
+    "sequentialOrder" : "flow",
+    "flows" : [ ],
+    "createdAt" : "2026-11-30T14:45:01.527137600Z",
+    "updatedAt" : "2026-11-30T14:45:01.527137600Z"
+  } ],
+  "variables" : [ ],
+  "settings" : {
+    "tick" : {
+      "mode" : "FIXED_RATE",
+      "value" : 1,
+      "unit" : "SECONDS"
+    }
+  }
+}
