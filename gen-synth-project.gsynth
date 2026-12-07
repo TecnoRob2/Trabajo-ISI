@@ -1,7 +1,7 @@
 {
   "format" : "gensynth-project",
   "version" : "1.0.0",
-  "exportedAt" : "2026-11-30T15:17:36.645713800Z",
+  "exportedAt" : "2026-12-07T17:15:17.215147900Z",
   "groups" : [ {
     "id" : "ee104e76-514a-4c64-906b-867e8717ef99",
     "name" : "Pacientes",
@@ -10,11 +10,12 @@
     "threads" : 1,
     "outputMode" : "parallel",
     "sequentialOrder" : "flow",
+    "startDelayTicks" : 0,
     "flows" : [ {
       "id" : "1099a2ad-c0a9-41f6-829b-25499da3de3e",
       "groupId" : "ee104e76-514a-4c64-906b-867e8717ef99",
       "name" : "Paciente1",
-      "technology" : "file",
+      "technology" : "rabbitmq",
       "host" : "",
       "port" : 0,
       "topic" : "",
@@ -24,20 +25,17 @@
       "lossPercent" : 0.0,
       "outageEveryTicks" : 0,
       "outageDurationTicks" : 0,
-      "template" : "",
+      "template" : "{{local.Estado_Paciente}}\n{{local.Especialidad_Req}}\n{{local.Fecha_Visita}}\n{{local.ID_Paciente}}\n{{local.Prioridad}}}",
       "format" : "json",
       "enabled" : true,
-      "connectorId" : "file",
-      "connectorConfig" : {
-        "format" : "json",
-        "outputDir" : "C:\\Users\\luis_\\OneDrive\\Escritorio\\ISI\\HospitalCentral",
-        "fileName" : "Paciente1_Pruebas"
-      },
-      "createdAt" : "2026-11-30T15:17:36.645713800Z",
-      "updatedAt" : "2026-11-30T15:17:36.645713800Z"
+      "connectorId" : "rabbitmq",
+      "connectorConfig" : { },
+      "outputId" : "0e29ee4f-1b14-4455-a8e8-7fd24498d7b6",
+      "createdAt" : "2026-12-07T17:15:17.215147900Z",
+      "updatedAt" : "2026-12-07T17:15:17.215147900Z"
     } ],
-    "createdAt" : "2026-11-30T15:17:36.645713800Z",
-    "updatedAt" : "2026-11-30T15:17:36.645713800Z"
+    "createdAt" : "2026-12-07T17:15:17.215147900Z",
+    "updatedAt" : "2026-12-07T17:15:17.215147900Z"
   }, {
     "id" : "999c1ec5-b620-4c75-a642-299de482cdb3",
     "name" : "Doctores",
@@ -46,11 +44,12 @@
     "threads" : 1,
     "outputMode" : "parallel",
     "sequentialOrder" : "flow",
+    "startDelayTicks" : 0,
     "flows" : [ {
       "id" : "d49a3180-2110-49c2-a12d-d00b453c83dd",
       "groupId" : "999c1ec5-b620-4c75-a642-299de482cdb3",
       "name" : "Doctor1",
-      "technology" : "file",
+      "technology" : "rabbitmq",
       "host" : "",
       "port" : 0,
       "topic" : "",
@@ -60,22 +59,33 @@
       "lossPercent" : 0.0,
       "outageEveryTicks" : 0,
       "outageDurationTicks" : 0,
-      "template" : "{}",
+      "template" : "{{local.Disponible}}\n{{local.ID_Doctor}}\n{{local.Especialista_en}}\n",
       "format" : "plain",
       "enabled" : true,
-      "connectorId" : "file",
-      "connectorConfig" : {
-        "format" : "json",
-        "outputDir" : "C:\\Users\\luis_\\OneDrive\\Escritorio\\ISI\\HospitalCentral",
-        "fileName" : "Doctor1_Pruebas"
-      },
-      "createdAt" : "2026-11-30T15:17:36.645713800Z",
-      "updatedAt" : "2026-11-30T15:17:36.645713800Z"
+      "connectorId" : "rabbitmq",
+      "connectorConfig" : { },
+      "outputId" : "3ea8ba1a-daa9-4c3f-ba9b-bc6819328197",
+      "createdAt" : "2026-12-07T17:15:17.215147900Z",
+      "updatedAt" : "2026-12-07T17:15:17.215147900Z"
     } ],
-    "createdAt" : "2026-11-30T15:17:36.645713800Z",
-    "updatedAt" : "2026-11-30T15:17:36.645713800Z"
+    "createdAt" : "2026-12-07T17:15:17.215147900Z",
+    "updatedAt" : "2026-12-07T17:15:17.215147900Z"
   } ],
   "variables" : [ {
+    "id" : "1a8520f8-b64e-4f72-b7ba-a85899e4c773",
+    "name" : "Disponible",
+    "type" : "boolean",
+    "scope" : "local",
+    "flowId" : "d49a3180-2110-49c2-a12d-d00b453c83dd",
+    "groupId" : null,
+    "defaultValue" : "{\"pattern\":\"CONSTANT_BOOLEAN\",\"currentValue\":false}",
+    "config" : {
+      "pattern" : "CONSTANT_BOOLEAN",
+      "currentValue" : false
+    },
+    "createdAt" : "2026-12-07T16:55:13.060494400Z",
+    "updatedAt" : "2026-12-07T16:55:13.060494400Z"
+  }, {
     "id" : "64c54ab0-4780-480e-82d3-5a2ab9d1b8d3",
     "name" : "Estado_Paciente",
     "type" : "list",
@@ -143,8 +153,8 @@
       } ],
       "transitionMatrix" : { }
     },
-    "createdAt" : "2026-11-30T15:17:21.800251100Z",
-    "updatedAt" : "2026-11-30T15:17:21.800251100Z"
+    "createdAt" : "2026-12-07T13:10:47.739268900Z",
+    "updatedAt" : "2026-12-07T13:10:47.739268900Z"
   }, {
     "id" : "203d65e2-3718-4adf-a76e-ed06e19cb552",
     "name" : "Especialidad_Req",
@@ -323,8 +333,8 @@
       } ],
       "transitionMatrix" : { }
     },
-    "createdAt" : "2026-11-30T15:06:29.343366700Z",
-    "updatedAt" : "2026-11-30T15:06:29.343366700Z"
+    "createdAt" : "2026-12-07T13:10:47.739861200Z",
+    "updatedAt" : "2026-12-07T13:10:47.739861200Z"
   }, {
     "id" : "0f0c66cc-c2fa-4087-92d0-c316c2d47c7f",
     "name" : "Fecha_Visita",
@@ -338,8 +348,25 @@
       "timeAdvanceMode" : "WALL_CLOCK",
       "dateFormat" : "UNIX_TIMESTAMP"
     },
-    "createdAt" : "2026-11-30T15:11:07.130056600Z",
-    "updatedAt" : "2026-11-30T15:11:07.130056600Z"
+    "createdAt" : "2026-12-07T13:10:47.740450800Z",
+    "updatedAt" : "2026-12-07T13:10:47.740450800Z"
+  }, {
+    "id" : "214eb86a-a8ae-4f4f-ac79-4ae33040e7be",
+    "name" : "ID_Doctor",
+    "type" : "numeric",
+    "scope" : "local",
+    "flowId" : "d49a3180-2110-49c2-a12d-d00b453c83dd",
+    "groupId" : null,
+    "defaultValue" : "{\"pattern\":\"RANDOM\",\"min\":0,\"max\":10000,\"precision\":\"INTEGER\",\"distribution\":\"UNIFORM\"}",
+    "config" : {
+      "pattern" : "RANDOM",
+      "min" : 0,
+      "max" : 10000,
+      "precision" : "INTEGER",
+      "distribution" : "UNIFORM"
+    },
+    "createdAt" : "2026-12-07T16:54:54.619296700Z",
+    "updatedAt" : "2026-12-07T16:54:54.619296700Z"
   }, {
     "id" : "666feb3d-3966-4ba2-b61d-00df335404c5",
     "name" : "ID_Paciente",
@@ -355,8 +382,8 @@
       "precision" : "INTEGER",
       "distribution" : "UNIFORM"
     },
-    "createdAt" : "2026-11-30T15:01:56.016303800Z",
-    "updatedAt" : "2026-11-30T15:01:56.016303800Z"
+    "createdAt" : "2026-12-07T13:10:47.740971700Z",
+    "updatedAt" : "2026-12-07T13:10:47.740971700Z"
   }, {
     "id" : "2ca391b7-c630-4d15-bc50-4e4f547f5593",
     "name" : "Prioridad",
@@ -372,14 +399,225 @@
       "precision" : "INTEGER",
       "distribution" : "UNIFORM"
     },
-    "createdAt" : "2026-11-30T15:17:28.028175300Z",
-    "updatedAt" : "2026-11-30T15:17:28.028175300Z"
+    "createdAt" : "2026-12-07T13:10:47.741507500Z",
+    "updatedAt" : "2026-12-07T13:10:47.741507500Z"
+  }, {
+    "id" : "247cf87c-988a-4b86-a9d4-7dea9a6235c6",
+    "name" : "Especialista_en",
+    "type" : "list",
+    "scope" : "local",
+    "flowId" : "d49a3180-2110-49c2-a12d-d00b453c83dd",
+    "groupId" : "999c1ec5-b620-4c75-a642-299de482cdb3",
+    "defaultValue" : "{\"selectionStrategy\":\"WEIGHTED_RANDOM\",\"items\":[{\"id\":\"item_1\",\"value\":\"Cardiología\",\"weight\":1,\"isEmbedded\":false,\"embeddedType\":\"numeric\",\"embeddedConfig\":{\"min\":0,\"max\":100,\"precision\":\"INTEGER\"}},{\"id\":\"item_2\",\"value\":\"Traumatología\",\"weight\":1,\"isEmbedded\":false,\"embeddedType\":\"numeric\",\"embeddedConfig\":{\"min\":0,\"max\":100,\"precision\":\"INTEGER\"}},{\"id\":\"item_3\",\"value\":\"Neurología\",\"weight\":1,\"isEmbedded\":false,\"embeddedType\":\"numeric\",\"embeddedConfig\":{\"min\":0,\"max\":100,\"precision\":\"INTEGER\"}},{\"id\":\"item_4\",\"value\":\"Pediatría\",\"weight\":1,\"isEmbedded\":false,\"embeddedType\":\"numeric\",\"embeddedConfig\":{\"min\":0,\"max\":100,\"precision\":\"INTEGER\"}},{\"id\":\"item_5\",\"value\":\"Dermatología\",\"weight\":1,\"isEmbedded\":false,\"embeddedType\":\"numeric\",\"embeddedConfig\":{\"min\":0,\"max\":100,\"precision\":\"INTEGER\"}},{\"id\":\"item_6\",\"value\":\"Oftalmología\",\"weight\":1,\"isEmbedded\":false,\"embeddedType\":\"numeric\",\"embeddedConfig\":{\"min\":0,\"max\":100,\"precision\":\"INTEGER\"}},{\"id\":\"item_7\",\"value\":\"Oncología\",\"weight\":1,\"isEmbedded\":false,\"embeddedType\":\"numeric\",\"embeddedConfig\":{\"min\":0,\"max\":100,\"precision\":\"INTEGER\"}},{\"id\":\"item_8\",\"value\":\"Cirujía\",\"weight\":1,\"isEmbedded\":false,\"embeddedType\":\"numeric\",\"embeddedConfig\":{\"min\":0,\"max\":100,\"precision\":\"INTEGER\"}},{\"id\":\"item_9\",\"value\":\"Ginecología\",\"weight\":1,\"isEmbedded\":false,\"embeddedType\":\"numeric\",\"embeddedConfig\":{\"min\":0,\"max\":100,\"precision\":\"INTEGER\"}},{\"id\":\"item_10\",\"value\":\"Urología\",\"weight\":1,\"isEmbedded\":false,\"embeddedType\":\"numeric\",\"embeddedConfig\":{\"min\":0,\"max\":100,\"precision\":\"INTEGER\"}},{\"id\":\"item_12\",\"value\":\"Neumología\",\"weight\":1,\"isEmbedded\":false,\"embeddedType\":\"numeric\",\"embeddedConfig\":{\"min\":0,\"max\":100,\"precision\":\"INTEGER\"}},{\"id\":\"item_13\",\"value\":\"Digestivo\",\"weight\":1,\"isEmbedded\":false,\"embeddedType\":\"numeric\",\"embeddedConfig\":{\"min\":0,\"max\":100,\"precision\":\"INTEGER\"}},{\"id\":\"item_14\",\"value\":\"Psiquiatría\",\"weight\":1,\"isEmbedded\":false,\"embeddedType\":\"numeric\",\"embeddedConfig\":{\"min\":0,\"max\":100,\"precision\":\"INTEGER\"}},{\"id\":\"item_15\",\"value\":\"Otorrinolaringología\",\"weight\":1,\"isEmbedded\":false,\"embeddedType\":\"numeric\",\"embeddedConfig\":{\"min\":0,\"max\":100,\"precision\":\"INTEGER\"}},{\"id\":\"item_11\",\"value\":\"Medicina Interna\",\"weight\":1,\"isEmbedded\":false,\"embeddedType\":\"numeric\",\"embeddedConfig\":{\"min\":0,\"max\":100,\"precision\":\"INTEGER\"}}],\"transitionMatrix\":{},\"itemOrder\":[\"item_1\",\"item_2\",\"item_3\",\"item_4\",\"item_5\",\"item_6\",\"item_7\",\"item_8\",\"item_9\",\"item_10\",\"item_12\",\"item_13\",\"item_14\",\"item_15\",\"item_11\"]}",
+    "config" : {
+      "selectionStrategy" : "WEIGHTED_RANDOM",
+      "items" : [ {
+        "id" : "item_1",
+        "value" : "Cardiología",
+        "weight" : 1,
+        "isEmbedded" : false,
+        "embeddedType" : "numeric",
+        "embeddedConfig" : {
+          "min" : 0,
+          "max" : 100,
+          "precision" : "INTEGER"
+        }
+      }, {
+        "id" : "item_2",
+        "value" : "Traumatología",
+        "weight" : 1,
+        "isEmbedded" : false,
+        "embeddedType" : "numeric",
+        "embeddedConfig" : {
+          "min" : 0,
+          "max" : 100,
+          "precision" : "INTEGER"
+        }
+      }, {
+        "id" : "item_3",
+        "value" : "Neurología",
+        "weight" : 1,
+        "isEmbedded" : false,
+        "embeddedType" : "numeric",
+        "embeddedConfig" : {
+          "min" : 0,
+          "max" : 100,
+          "precision" : "INTEGER"
+        }
+      }, {
+        "id" : "item_4",
+        "value" : "Pediatría",
+        "weight" : 1,
+        "isEmbedded" : false,
+        "embeddedType" : "numeric",
+        "embeddedConfig" : {
+          "min" : 0,
+          "max" : 100,
+          "precision" : "INTEGER"
+        }
+      }, {
+        "id" : "item_5",
+        "value" : "Dermatología",
+        "weight" : 1,
+        "isEmbedded" : false,
+        "embeddedType" : "numeric",
+        "embeddedConfig" : {
+          "min" : 0,
+          "max" : 100,
+          "precision" : "INTEGER"
+        }
+      }, {
+        "id" : "item_6",
+        "value" : "Oftalmología",
+        "weight" : 1,
+        "isEmbedded" : false,
+        "embeddedType" : "numeric",
+        "embeddedConfig" : {
+          "min" : 0,
+          "max" : 100,
+          "precision" : "INTEGER"
+        }
+      }, {
+        "id" : "item_7",
+        "value" : "Oncología",
+        "weight" : 1,
+        "isEmbedded" : false,
+        "embeddedType" : "numeric",
+        "embeddedConfig" : {
+          "min" : 0,
+          "max" : 100,
+          "precision" : "INTEGER"
+        }
+      }, {
+        "id" : "item_8",
+        "value" : "Cirujía",
+        "weight" : 1,
+        "isEmbedded" : false,
+        "embeddedType" : "numeric",
+        "embeddedConfig" : {
+          "min" : 0,
+          "max" : 100,
+          "precision" : "INTEGER"
+        }
+      }, {
+        "id" : "item_9",
+        "value" : "Ginecología",
+        "weight" : 1,
+        "isEmbedded" : false,
+        "embeddedType" : "numeric",
+        "embeddedConfig" : {
+          "min" : 0,
+          "max" : 100,
+          "precision" : "INTEGER"
+        }
+      }, {
+        "id" : "item_10",
+        "value" : "Urología",
+        "weight" : 1,
+        "isEmbedded" : false,
+        "embeddedType" : "numeric",
+        "embeddedConfig" : {
+          "min" : 0,
+          "max" : 100,
+          "precision" : "INTEGER"
+        }
+      }, {
+        "id" : "item_12",
+        "value" : "Neumología",
+        "weight" : 1,
+        "isEmbedded" : false,
+        "embeddedType" : "numeric",
+        "embeddedConfig" : {
+          "min" : 0,
+          "max" : 100,
+          "precision" : "INTEGER"
+        }
+      }, {
+        "id" : "item_13",
+        "value" : "Digestivo",
+        "weight" : 1,
+        "isEmbedded" : false,
+        "embeddedType" : "numeric",
+        "embeddedConfig" : {
+          "min" : 0,
+          "max" : 100,
+          "precision" : "INTEGER"
+        }
+      }, {
+        "id" : "item_14",
+        "value" : "Psiquiatría",
+        "weight" : 1,
+        "isEmbedded" : false,
+        "embeddedType" : "numeric",
+        "embeddedConfig" : {
+          "min" : 0,
+          "max" : 100,
+          "precision" : "INTEGER"
+        }
+      }, {
+        "id" : "item_15",
+        "value" : "Otorrinolaringología",
+        "weight" : 1,
+        "isEmbedded" : false,
+        "embeddedType" : "numeric",
+        "embeddedConfig" : {
+          "min" : 0,
+          "max" : 100,
+          "precision" : "INTEGER"
+        }
+      }, {
+        "id" : "item_11",
+        "value" : "Medicina Interna",
+        "weight" : 1,
+        "isEmbedded" : false,
+        "embeddedType" : "numeric",
+        "embeddedConfig" : {
+          "min" : 0,
+          "max" : 100,
+          "precision" : "INTEGER"
+        }
+      } ],
+      "transitionMatrix" : { },
+      "itemOrder" : [ "item_1", "item_2", "item_3", "item_4", "item_5", "item_6", "item_7", "item_8", "item_9", "item_10", "item_12", "item_13", "item_14", "item_15", "item_11" ]
+    },
+    "createdAt" : "2026-12-07T17:10:01.025788900Z",
+    "updatedAt" : "2026-12-07T17:10:01.025788900Z"
+  } ],
+  "outputs" : [ {
+    "id" : "0e29ee4f-1b14-4455-a8e8-7fd24498d7b6",
+    "name" : "Paciente1",
+    "technology" : "rabbitmq",
+    "connectorConfig" : {
+      "host" : "localhost",
+      "port" : 5672,
+      "username" : "guest",
+      "password" : "guest",
+      "virtualHost" : "/",
+      "exchangeType" : "topic",
+      "exchangeDurable" : true,
+      "declareQueue" : "trabajohospital"
+    }
+  }, {
+    "id" : "3ea8ba1a-daa9-4c3f-ba9b-bc6819328197",
+    "name" : "Doctor1",
+    "technology" : "rabbitmq",
+    "connectorConfig" : {
+      "host" : "localhost",
+      "port" : 5672,
+      "username" : "guest",
+      "password" : "guest",
+      "virtualHost" : "/",
+      "exchangeType" : "topic",
+      "exchangeDurable" : true,
+      "declareQueue" : "trabajohospital"
+    }
   } ],
   "settings" : {
     "tick" : {
       "mode" : "FIXED_RATE",
       "value" : 1,
       "unit" : "SECONDS"
-    }
+    },
+    "groupsMode" : "parallel"
   }
 }
