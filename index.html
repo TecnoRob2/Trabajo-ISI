@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Monitor CEP - Urgencias Hospitalarias (ISI 26/27)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@stomp/stompjs@7.0.0/bundles/stomp.umd.min.js"></script>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen font-sans">
+
+  <!-- Cabecera -->
+  <header class="bg-slate-900 border-b border-slate-800 px-6 py-4 flex flex-wrap justify-between items-center gap-4">
+    <div>
+      <h1 class="text-xl font-bold text-cyan-400">Monitor CEP · Urgencias Hospitalarias</h1>
+      <p class="text-xs text-slate-400">Detección de Eventos Complejos en Tiempo Real (Esper + RabbitMQ)</p>
+    </div>
+    <div class="flex items-center gap-3">
+      <button onclick="simularEventoDemo()" class="px-3 py-1.5 text-xs bg-slate-800 hover:bg-slate-700 border border-slate-700 rounded-lg transition">
+        + Simular Alerta (Test)
+      </button>
+      <div id="status-badge" class="flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-medium bg-amber-500/10 text-amber-400 border border-amber-500/30">
+        <span id="status-dot" class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
+        <span id="status-text">Conectando a RabbitMQ...</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="p-6 max-w-7xl mx-auto space-y-6">
+
+    <!-- KPIs -->
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+      <div class="bg-slate-900 border border-slate-800 rounded-xl p-5">
+        <p class="text-xs uppercase tracking-wider text-slate-400">Total Eventos Complejos</p>
+        <p id="kpi-total" class="text-3xl font-bold text-white mt-1">0</p>
+      </div>
+      <div class="bg-slate-900 border border-slate-800 rounded-xl p-5">
+        <p class="text-xs uppercase tracking-wider text-slate-400">Alertas Críticas (Urgencia Máx.)</p>
+        <p id="kpi-criticas" class="text-3xl font-bold text-rose-400 mt-1">0</p>
+      </div>
+      <div class="bg-slate-900 border border-slate-800 rounded-xl p-5">
+        <p class="text-xs uppercase tracking-wider text-slate-400">Especialidad Más Demandada</p>
+        <p id="kpi-especialidad" class="text-2xl font-bold text-cyan-400 mt-2 capitalize">—</p>
+      </div>
+    </div>
+
+    <!-- Gráficas en tiempo real -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <div class="bg-slate-900 border border-slate-800 rounded-xl p-5">
+        <h2 class="text-sm font-semibold text-slate-300 mb-4">Eventos Complejos por Patrón EPL</h2>
+        <div class="h-64">
+          <canvas id="chartPatrones"></canvas>
+        </div>
+      </div>
+      <div class="bg-slate-900 border border-slate-800 rounded-xl p-5">
+        <h2 class="text-sm font-semibold text-slate-300 mb-4">Incidencias por Especialidad</h2>
+        <div class="h-64">
+          <canvas id="chartEspecialidades"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <!-- Log de eventos en tiempo real -->
+    <div class="bg-slate-900 border border-slate-800 rounded-xl p-5">
+      <div class="flex justify-between items-center mb-4">
+        <h2 class="text-sm font-semibold text-slate-300">Flujo de Alertas en Vivo</h2>
+        <button onclick="limpiarFeed()" class="text-xs text-slate-400 hover:text-white">Limpiar historial</button>
+      </div>
+      <div id="feed-alertas" class="space-y-2.5 max-h-96 overflow-y-auto pr-1">
+        <p id="empty-msg" class="text-sm text-slate-500 text-center py-8">Esperando eventos complejos desde RabbitMQ...</p>
+      </div>
+    </div>
+
+  </main>
+
+  <script>
+    // Configuración RabbitMQ Web-STOMP
+    const RABBIT_WS_URL = 'ws://localhost:15674/ws';
+    const RABBIT_QUEUE = '/queue/cola.alertas.complejas'; // O '/exchange/urgencias.events/hospital.alertas.#'
+
+    let totalEventos = 0;
+    let totalCriticas = 0;
+    const conteoPatrones = {};
+    const conteoEspecialidades = {};
+
+    // Inicializar Chart.js - Patrones
+    const chartPatrones = new Chart(document.getElementById('chartPatrones'), {
+      type: 'bar',
+      data: {
+        labels: [],
+        datasets: [{
+          label: 'Detecciones',
+          data: [],
+          backgroundColor: '#22d3ee',
+          borderRadius: 6
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: { legend: { display: false } },
+        scales: {
+          x: { ticks: { color: '#94a3b8' }, grid: { color: '#1e293b' } },
+          y: { beginAtZero: true, ticks: { color: '#94a3b8', stepSize: 1 }, grid: { color: '#1e293b' } }
+        }
+      }
+    });
+
+    // Inicializar Chart.js - Especialidades
+    const chartEspecialidades = new Chart(document.getElementById('chartEspecialidades'), {
+      type: 'doughnut',
+      data: {
+        labels: [],
+        datasets: [{
+          data: [],
+          backgroundColor: ['#f43f5e', '#38bdf8', '#fbbf24', '#34d399', '#a78bfa'],
+          borderWidth: 0
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: { legend: { position: 'right', labels: { color: '#cbd5e1' } } }
+      }
+    });
+
+    // Procesar cada evento complejo recibido
+    function procesarEventoComplejo(evento) {
+      const patron = evento.patron || 'PatronDesconocido';
+      const especialidad = evento.especialidad || 'general';
+      const severidad = (evento.severidad || 'MEDIA').toUpperCase();
+      const mensaje = evento.mensaje || JSON.stringify(evento);
+      const hora = new Date(evento.timestamp || Date.now()).toLocaleTimeString('es-ES');
+
+      // 1. Actualizar KPIs
+      totalEventos++;
+      if (severidad === 'ALTA' || patron.includes('Critico') || patron.includes('MaximaUrgencia')) {
+        totalCriticas++;
+      }
+      conteoPatrones[patron] = (conteoPatrones[patron] || 0) + 1;
+      conteoEspecialidades[especialidad] = (conteoEspecialidades[especialidad] || 0) + 1;
+
+      document.getElementById('kpi-total').textContent = totalEventos;
+      document.getElementById('kpi-criticas').textContent = totalCriticas;
+
+      const topEsp = Object.entries(conteoEspecialidades).sort((a, b) => b[1] - a[1])[0];
+      if (topEsp) document.getElementById('kpi-especialidad').textContent = `${topEsp[0]} (${topEsp[1]})`;
+
+      // 2. Actualizar Gráficas
+      chartPatrones.data.labels = Object.keys(conteoPatrones);
+      chartPatrones.data.datasets[0].data = Object.values(conteoPatrones);
+      chartPatrones.update();
+
+      chartEspecialidades.data.labels = Object.keys(conteoEspecialidades);
+      chartEspecialidades.data.datasets[0].data = Object.values(conteoEspecialidades);
+      chartEspecialidades.update();
+
+      // 3. Añadir tarjeta al Feed
+      const emptyMsg = document.getElementById('empty-msg');
+      if (emptyMsg) emptyMsg.remove();
+
+      const colorBorde = severidad === 'ALTA' ? 'border-rose-500/50 bg-rose-950/20' :
+                         severidad === 'MEDIA' ? 'border-amber-500/40 bg-amber-950/10' :
+                         'border-cyan-500/40 bg-slate-800/60';
+
+      const badgeColor = severidad === 'ALTA' ? 'bg-rose-500/20 text-rose-300' :
+                         severidad === 'MEDIA' ? 'bg-amber-500/20 text-amber-300' :
+                         'bg-cyan-500/20 text-cyan-300';
+
+      const card = document.createElement('div');
+      card.className = `p-3.5 rounded-lg border ${colorBorde} flex flex-col sm:flex-row sm:items-center justify-between gap-2 transition-all`;
+      card.innerHTML = `
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="text-xs font-bold px-2 py-0.5 rounded ${badgeColor}">${patron}</span>
+            <span class="text-xs text-slate-400 capitalize">· ${especialidad}</span>
+          </div>
+          <p class="text-sm text-slate-200 mt-1">${mensaje}</p>
+        </div>
+        <span class="text-xs font-mono text-slate-400 shrink-0">${hora}</span>
+      `;
+
+      const feed = document.getElementById('feed-alertas');
+      feed.prepend(card);
+    }
+
+    // Conexión STOMP sobre WebSocket con RabbitMQ
+    const stompClient = new StompJs.Client({
+      brokerURL: RABBIT_WS_URL,
+      connectHeaders: { login: 'guest', passcode: 'guest' },
+      reconnectDelay: 3000,
+      onConnect: () => {
+        setEstadoConexion(true);
+        stompClient.subscribe(RABBIT_QUEUE, (message) => {
+          try {
+            const data = JSON.parse(message.body);
+            procesarEventoComplejo(data);
+          } catch (e) {
+            procesarEventoComplejo({ patron: 'EventoTexto', mensaje: message.body });
+          }
+        });
+      },
+      onWebSocketClose: () => setEstadoConexion(false),
+      onStompError: () => setEstadoConexion(false)
+    });
+
+    stompClient.activate();
+
+    function setEstadoConexion(conectado) {
+      const badge = document.getElementById('status-badge');
+      const dot = document.getElementById('status-dot');
+      const text = document.getElementById('status-text');
+      if (conectado) {
+        badge.className = 'flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-medium bg-emerald-500/10 text-emerald-400 border border-emerald-500/30';
+        dot.className = 'w-2 h-2 rounded-full bg-emerald-400';
+        text.textContent = 'Conectado a RabbitMQ';
+      } else {
+        badge.className = 'flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-medium bg-rose-500/10 text-rose-400 border border-rose-500/30';
+        dot.className = 'w-2 h-2 rounded-full bg-rose-400 animate-ping';
+        text.textContent = 'Desconectado (reintentando...)';
+      }
+    }
+
+    function limpiarFeed() {
+      document.getElementById('feed-alertas').innerHTML = '';
+    }
+
+    // Botón para probar la interfaz sin RabbitMQ encendido
+    function simularEventoDemo() {
+      const ejemplos = [
+        { patron: 'Patron3_PacienteCriticoSinDoctor', severidad: 'ALTA', especialidad: 'cardiologia', mensaje: 'Paciente ID 12 (Urgencia 1) lleva >10s esperando sin doctor disponible' },
+        { patron: 'Patron5_SaturacionEspecialidad', severidad: 'MEDIA', especialidad: 'traumatologia', mensaje: '5 pacientes distintos acumulados en los últimos 20 segundos' },
+        { patron: 'Patron2_PacienteAtendidoATiempo', severidad: 'BAJA', especialidad: 'pediatria', mensaje: 'Paciente ID 8 asignado al Doctor ID 3 en 14 segundos' }
+      ];
+      procesarEventoComplejo(ejemplos[Math.floor(Math.random() * ejemplos.length)]);
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,7 @@
+{
+  "patron": "Patron3_PacienteCriticoSinDoctor",
+  "severidad": "ALTA",
+  "especialidad": "cardiologia",
+  "mensaje": "Paciente ID 104 (Urgencia 1) lleva >10s esperando sin doctor disponible",
+  "timestamp": 1733569200000
+}
