@@ -1,7 +1,7 @@
 {
   "format" : "gensynth-project",
   "version" : "1.0.0",
-  "exportedAt" : "2026-12-07T17:15:17.215147900Z",
+  "exportedAt" : "2026-12-08T12:10:47.271334100Z",
   "groups" : [ {
     "id" : "ee104e76-514a-4c64-906b-867e8717ef99",
     "name" : "Pacientes",
@@ -25,17 +25,17 @@
       "lossPercent" : 0.0,
       "outageEveryTicks" : 0,
       "outageDurationTicks" : 0,
-      "template" : "{{local.Estado_Paciente}}\n{{local.Especialidad_Req}}\n{{local.Fecha_Visita}}\n{{local.ID_Paciente}}\n{{local.Prioridad}}}",
+      "template" : "{\n  \"EventTypeName\": \"Paciente\",\n  \"ID_Paciente\": {{local.ID_Paciente}},\n  \"Urgencia\": {{local.Urgencia}},\n  \"Estado\": \"{{local.Estado_Paciente}}\",\n  \"Especialidad_Req\": \"{{local.Especialidad_Req}}\",\n  \"Fecha_Visita\": {{local.Fecha_Visita}}\n}",
       "format" : "json",
       "enabled" : true,
       "connectorId" : "rabbitmq",
       "connectorConfig" : { },
       "outputId" : "0e29ee4f-1b14-4455-a8e8-7fd24498d7b6",
-      "createdAt" : "2026-12-07T17:15:17.215147900Z",
-      "updatedAt" : "2026-12-07T17:15:17.215147900Z"
+      "createdAt" : "2026-12-08T12:10:47.271334100Z",
+      "updatedAt" : "2026-12-08T12:10:47.271334100Z"
     } ],
-    "createdAt" : "2026-12-07T17:15:17.215147900Z",
-    "updatedAt" : "2026-12-07T17:15:17.215147900Z"
+    "createdAt" : "2026-12-08T12:10:47.271334100Z",
+    "updatedAt" : "2026-12-08T12:10:47.271334100Z"
   }, {
     "id" : "999c1ec5-b620-4c75-a642-299de482cdb3",
     "name" : "Doctores",
@@ -59,17 +59,17 @@
       "lossPercent" : 0.0,
       "outageEveryTicks" : 0,
       "outageDurationTicks" : 0,
-      "template" : "{{local.Disponible}}\n{{local.ID_Doctor}}\n{{local.Especialista_en}}\n",
+      "template" : "{\n  \"EventTypeName\": \"Doctor\",\n  \"ID_Doctor\": {{local.ID_Doctor}},\n  \"Especialista_en\": \"{{local.Especialista_en}}\",\n  \"Disponible\": {{local.Disponible}}\n}",
       "format" : "plain",
       "enabled" : true,
       "connectorId" : "rabbitmq",
       "connectorConfig" : { },
       "outputId" : "3ea8ba1a-daa9-4c3f-ba9b-bc6819328197",
-      "createdAt" : "2026-12-07T17:15:17.215147900Z",
-      "updatedAt" : "2026-12-07T17:15:17.215147900Z"
+      "createdAt" : "2026-12-08T12:10:47.271334100Z",
+      "updatedAt" : "2026-12-08T12:10:47.271334100Z"
     } ],
-    "createdAt" : "2026-12-07T17:15:17.215147900Z",
-    "updatedAt" : "2026-12-07T17:15:17.215147900Z"
+    "createdAt" : "2026-12-08T12:10:47.271334100Z",
+    "updatedAt" : "2026-12-08T12:10:47.271334100Z"
   } ],
   "variables" : [ {
     "id" : "1a8520f8-b64e-4f72-b7ba-a85899e4c773",
@@ -78,13 +78,13 @@
     "scope" : "local",
     "flowId" : "d49a3180-2110-49c2-a12d-d00b453c83dd",
     "groupId" : null,
-    "defaultValue" : "{\"pattern\":\"CONSTANT_BOOLEAN\",\"currentValue\":false}",
+    "defaultValue" : "{\"pattern\":\"PROBABILITY\",\"currentValue\":false}",
     "config" : {
-      "pattern" : "CONSTANT_BOOLEAN",
+      "pattern" : "PROBABILITY",
       "currentValue" : false
     },
-    "createdAt" : "2026-12-07T16:55:13.060494400Z",
-    "updatedAt" : "2026-12-07T16:55:13.060494400Z"
+    "createdAt" : "2026-12-08T12:08:22.342577400Z",
+    "updatedAt" : "2026-12-08T12:08:22.342577400Z"
   }, {
     "id" : "64c54ab0-4780-480e-82d3-5a2ab9d1b8d3",
     "name" : "Estado_Paciente",
@@ -153,8 +153,8 @@
       } ],
       "transitionMatrix" : { }
     },
-    "createdAt" : "2026-12-07T13:10:47.739268900Z",
-    "updatedAt" : "2026-12-07T13:10:47.739268900Z"
+    "createdAt" : "2026-12-08T10:47:25.728275Z",
+    "updatedAt" : "2026-12-08T10:47:25.728275Z"
   }, {
     "id" : "203d65e2-3718-4adf-a76e-ed06e19cb552",
     "name" : "Especialidad_Req",
@@ -333,8 +333,8 @@
       } ],
       "transitionMatrix" : { }
     },
-    "createdAt" : "2026-12-07T13:10:47.739861200Z",
-    "updatedAt" : "2026-12-07T13:10:47.739861200Z"
+    "createdAt" : "2026-12-08T10:47:25.730307Z",
+    "updatedAt" : "2026-12-08T10:47:25.730307Z"
   }, {
     "id" : "0f0c66cc-c2fa-4087-92d0-c316c2d47c7f",
     "name" : "Fecha_Visita",
@@ -348,8 +348,8 @@
       "timeAdvanceMode" : "WALL_CLOCK",
       "dateFormat" : "UNIX_TIMESTAMP"
     },
-    "createdAt" : "2026-12-07T13:10:47.740450800Z",
-    "updatedAt" : "2026-12-07T13:10:47.740450800Z"
+    "createdAt" : "2026-12-08T10:47:25.732301100Z",
+    "updatedAt" : "2026-12-08T10:47:25.732301100Z"
   }, {
     "id" : "214eb86a-a8ae-4f4f-ac79-4ae33040e7be",
     "name" : "ID_Doctor",
@@ -365,8 +365,8 @@
       "precision" : "INTEGER",
       "distribution" : "UNIFORM"
     },
-    "createdAt" : "2026-12-07T16:54:54.619296700Z",
-    "updatedAt" : "2026-12-07T16:54:54.619296700Z"
+    "createdAt" : "2026-12-08T10:47:25.734512100Z",
+    "updatedAt" : "2026-12-08T10:47:25.734512100Z"
   }, {
     "id" : "666feb3d-3966-4ba2-b61d-00df335404c5",
     "name" : "ID_Paciente",
@@ -374,19 +374,19 @@
     "scope" : "local",
     "flowId" : "1099a2ad-c0a9-41f6-829b-25499da3de3e",
     "groupId" : null,
-    "defaultValue" : "{\"pattern\":\"RANDOM\",\"min\":0,\"max\":10000,\"precision\":\"INTEGER\",\"distribution\":\"UNIFORM\"}",
+    "defaultValue" : "{\"pattern\":\"RANDOM\",\"min\":0,\"max\":100,\"precision\":\"INTEGER\",\"distribution\":\"UNIFORM\"}",
     "config" : {
       "pattern" : "RANDOM",
       "min" : 0,
-      "max" : 10000,
+      "max" : 100,
       "precision" : "INTEGER",
       "distribution" : "UNIFORM"
     },
-    "createdAt" : "2026-12-07T13:10:47.740971700Z",
-    "updatedAt" : "2026-12-07T13:10:47.740971700Z"
+    "createdAt" : "2026-12-08T12:10:40.718508100Z",
+    "updatedAt" : "2026-12-08T12:10:40.718508100Z"
   }, {
     "id" : "2ca391b7-c630-4d15-bc50-4e4f547f5593",
-    "name" : "Prioridad",
+    "name" : "Urgencia",
     "type" : "numeric",
     "scope" : "local",
     "flowId" : "1099a2ad-c0a9-41f6-829b-25499da3de3e",
@@ -399,8 +399,8 @@
       "precision" : "INTEGER",
       "distribution" : "UNIFORM"
     },
-    "createdAt" : "2026-12-07T13:10:47.741507500Z",
-    "updatedAt" : "2026-12-07T13:10:47.741507500Z"
+    "createdAt" : "2026-12-08T11:07:21.888188700Z",
+    "updatedAt" : "2026-12-08T11:07:21.888188700Z"
   }, {
     "id" : "247cf87c-988a-4b86-a9d4-7dea9a6235c6",
     "name" : "Especialista_en",
@@ -580,8 +580,8 @@
       "transitionMatrix" : { },
       "itemOrder" : [ "item_1", "item_2", "item_3", "item_4", "item_5", "item_6", "item_7", "item_8", "item_9", "item_10", "item_12", "item_13", "item_14", "item_15", "item_11" ]
     },
-    "createdAt" : "2026-12-07T17:10:01.025788900Z",
-    "updatedAt" : "2026-12-07T17:10:01.025788900Z"
+    "createdAt" : "2026-12-08T10:47:25.738479600Z",
+    "updatedAt" : "2026-12-08T10:47:25.738479600Z"
   } ],
   "outputs" : [ {
     "id" : "0e29ee4f-1b14-4455-a8e8-7fd24498d7b6",
