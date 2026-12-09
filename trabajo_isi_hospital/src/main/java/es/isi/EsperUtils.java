@@ -25,6 +25,22 @@ public class EsperUtils {
 
     public final static String OUTPUT_QUEUE_NAME = "OutputMessages";
 
+    private static final String DB_URL = "jdbc:postgresql://localhost:5432/trabajo_hospital";
+    private static final String DB_USER = "postgres";
+    private static final String DB_PASS = "2302";
+
+    public static void guardarEventoComplejoBD(String patron, String jsonPayload) {
+        String sql = "INSERT INTO eventos_complejos (patron, payload_json) VALUES (?, ?)";
+        try (java.sql.Connection conn = java.sql.DriverManager.getConnection(DB_URL, DB_USER, DB_PASS);
+            java.sql.PreparedStatement pstmt = conn.prepareStatement(sql)) {
+            pstmt.setString(1, patron);
+            pstmt.setString(2, jsonPayload);
+            pstmt.executeUpdate();
+        } catch (Exception e) {
+            System.err.println("Error guardando en BD: " + e.getMessage());
+        }
+    }
+
     public static void init() throws Exception {
         TimeZone.setDefault(TimeZone.getTimeZone("GMT"));
 
@@ -90,6 +106,7 @@ public class EsperUtils {
 
                 System.out.println("** Complex event '" + eventPatternName + "' detected: " + out);
                 out.put("EventoComplejo", eventPatternName);
+                guardarEventoComplejoBD(eventPatternName, out.toString());
                 try {
                     channelUCA.basicPublish("", OUTPUT_QUEUE_NAME, null, out.toString().getBytes(StandardCharsets.UTF_8));
                 } catch (IOException e) {
