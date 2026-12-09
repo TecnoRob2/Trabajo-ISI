@@ -14,7 +14,7 @@
   <header class="bg-slate-900 border-b border-slate-800 px-6 py-4 flex flex-wrap justify-between items-center gap-4">
     <div>
       <h1 class="text-xl font-bold text-cyan-400">Monitor CEP · Urgencias Hospitalarias</h1>
-      <p class="text-xs text-slate-400">Detección de Eventos Complejos en Tiempo Real (Esper + RabbitMQ)</p>
+      <p class="text-xs text-slate-400">Detección de Eventos Complejos en Tiempo Real (Esper + RabbitMQ · Cola: OutputMessages)</p>
     </div>
     <div class="flex items-center gap-3">
       <button onclick="simularEventoDemo()" class="px-3 py-1.5 text-xs bg-slate-800 hover:bg-slate-700 border border-slate-700 rounded-lg transition">
@@ -36,7 +36,7 @@
         <p id="kpi-total" class="text-3xl font-bold text-white mt-1">0</p>
       </div>
       <div class="bg-slate-900 border border-slate-800 rounded-xl p-5">
-        <p class="text-xs uppercase tracking-wider text-slate-400">Alertas Críticas (Urgencia Máx.)</p>
+        <p class="text-xs uppercase tracking-wider text-slate-400">Alertas Críticas (P1, P3, P4, P5)</p>
         <p id="kpi-criticas" class="text-3xl font-bold text-rose-400 mt-1">0</p>
       </div>
       <div class="bg-slate-900 border border-slate-800 rounded-xl p-5">
@@ -68,23 +68,22 @@
         <button onclick="limpiarFeed()" class="text-xs text-slate-400 hover:text-white">Limpiar historial</button>
       </div>
       <div id="feed-alertas" class="space-y-2.5 max-h-96 overflow-y-auto pr-1">
-        <p id="empty-msg" class="text-sm text-slate-500 text-center py-8">Esperando eventos complejos desde RabbitMQ...</p>
+        <p id="empty-msg" class="text-sm text-slate-500 text-center py-8">Esperando eventos complejos desde App.java (OutputMessages)...</p>
       </div>
     </div>
 
   </main>
 
   <script>
-    // Configuración RabbitMQ Web-STOMP
+    // Conectado exactamente a EsperUtils.OUTPUT_QUEUE_NAME ("OutputMessages")
     const RABBIT_WS_URL = 'ws://localhost:15674/ws';
-    const RABBIT_QUEUE = '/queue/cola.alertas.complejas'; // O '/exchange/urgencias.events/hospital.alertas.#'
+    const RABBIT_QUEUE = '/queue/OutputMessages';
 
     let totalEventos = 0;
     let totalCriticas = 0;
     const conteoPatrones = {};
     const conteoEspecialidades = {};
 
-    // Inicializar Chart.js - Patrones
     const chartPatrones = new Chart(document.getElementById('chartPatrones'), {
       type: 'bar',
       data: {
@@ -107,7 +106,6 @@
       }
     });
 
-    // Inicializar Chart.js - Especialidades
     const chartEspecialidades = new Chart(document.getElementById('chartEspecialidades'), {
       type: 'doughnut',
       data: {
@@ -125,21 +123,42 @@
       }
     });
 
-    // Procesar cada evento complejo recibido
+    // Traduce los campos reales de tus 6 patrones a texto legible
+    function formatearMensaje(patron, e) {
+      switch (patron) {
+        case 'Patron1':
+          return `Paciente ID ${e.id} con urgencia máxima (${e.prioridad}) · Estado: ${e.estado}`;
+        case 'Patron2':
+          return `Paciente ID ${e.pacienteID} asignado a Doctor ID ${e.doctorID} en menos de 30s`;
+        case 'Patron3':
+          return `CRÍTICO: Paciente ID ${e.pacienteID} (Urgencia ${e.urgencia}) lleva >10s esperando sin doctor disponible`;
+        case 'Patron4':
+          return `Empeoramiento rápido: Paciente ID ${e.pacienteID} pasó de urgencia ${e.urgenciaAntigua} a ${e.urgenciaNueva} en <20s`;
+        case 'Patron5':
+          return `Saturación en ${e.especialidad}: ${e.totalPacientes} pacientes distintos en 20s`;
+        case 'Patron6':
+          return `Doctor ID ${e.doctorID} (${e.especialistaEn}) lleva >40s disponible sin pacientes`;
+        default:
+          return JSON.stringify(e);
+      }
+    }
+
     function procesarEventoComplejo(evento) {
-      const patron = evento.patron || 'PatronDesconocido';
-      const especialidad = evento.especialidad || 'general';
-      const severidad = (evento.severidad || 'MEDIA').toUpperCase();
-      const mensaje = evento.mensaje || JSON.stringify(evento);
-      const hora = new Date(evento.timestamp || Date.now()).toLocaleTimeString('es-ES');
+      // EsperUtils añade el campo "EventoComplejo" con el nombre del patrón
+      const patron = evento.EventoComplejo || 'EventoDesconocido';
+      const especialidad = evento.especialidad || evento.especialistaEn || null;
+      const esCritico = ['Patron1', 'Patron3', 'Patron4', 'Patron5'].includes(patron);
+      const mensaje = formatearMensaje(patron, evento);
+      const hora = new Date().toLocaleTimeString('es-ES');
 
       // 1. Actualizar KPIs
       totalEventos++;
-      if (severidad === 'ALTA' || patron.includes('Critico') || patron.includes('MaximaUrgencia')) {
-        totalCriticas++;
-      }
+      if (esCritico) totalCriticas++;
+
       conteoPatrones[patron] = (conteoPatrones[patron] || 0) + 1;
-      conteoEspecialidades[especialidad] = (conteoEspecialidades[especialidad] || 0) + 1;
+      if (especialidad) {
+        conteoEspecialidades[especialidad] = (conteoEspecialidades[especialidad] || 0) + 1;
+      }
 
       document.getElementById('kpi-total').textContent = totalEventos;
       document.getElementById('kpi-criticas').textContent = totalCriticas;
@@ -160,13 +179,8 @@
       const emptyMsg = document.getElementById('empty-msg');
       if (emptyMsg) emptyMsg.remove();
 
-      const colorBorde = severidad === 'ALTA' ? 'border-rose-500/50 bg-rose-950/20' :
-                         severidad === 'MEDIA' ? 'border-amber-500/40 bg-amber-950/10' :
-                         'border-cyan-500/40 bg-slate-800/60';
-
-      const badgeColor = severidad === 'ALTA' ? 'bg-rose-500/20 text-rose-300' :
-                         severidad === 'MEDIA' ? 'bg-amber-500/20 text-amber-300' :
-                         'bg-cyan-500/20 text-cyan-300';
+      const colorBorde = esCritico ? 'border-rose-500/50 bg-rose-950/20' : 'border-cyan-500/40 bg-slate-800/60';
+      const badgeColor = esCritico ? 'bg-rose-500/20 text-rose-300' : 'bg-cyan-500/20 text-cyan-300';
 
       const card = document.createElement('div');
       card.className = `p-3.5 rounded-lg border ${colorBorde} flex flex-col sm:flex-row sm:items-center justify-between gap-2 transition-all`;
@@ -174,18 +188,16 @@
         <div>
           <div class="flex items-center gap-2">
             <span class="text-xs font-bold px-2 py-0.5 rounded ${badgeColor}">${patron}</span>
-            <span class="text-xs text-slate-400 capitalize">· ${especialidad}</span>
+            ${especialidad ? `<span class="text-xs text-slate-400 capitalize">· ${especialidad}</span>` : ''}
           </div>
           <p class="text-sm text-slate-200 mt-1">${mensaje}</p>
         </div>
         <span class="text-xs font-mono text-slate-400 shrink-0">${hora}</span>
       `;
 
-      const feed = document.getElementById('feed-alertas');
-      feed.prepend(card);
+      document.getElementById('feed-alertas').prepend(card);
     }
 
-    // Conexión STOMP sobre WebSocket con RabbitMQ
     const stompClient = new StompJs.Client({
       brokerURL: RABBIT_WS_URL,
       connectHeaders: { login: 'guest', passcode: 'guest' },
@@ -197,7 +209,7 @@
             const data = JSON.parse(message.body);
             procesarEventoComplejo(data);
           } catch (e) {
-            procesarEventoComplejo({ patron: 'EventoTexto', mensaje: message.body });
+            procesarEventoComplejo({ EventoComplejo: 'Texto', raw: message.body });
           }
         });
       },
@@ -226,12 +238,11 @@
       document.getElementById('feed-alertas').innerHTML = '';
     }
 
-    // Botón para probar la interfaz sin RabbitMQ encendido
     function simularEventoDemo() {
       const ejemplos = [
-        { patron: 'Patron3_PacienteCriticoSinDoctor', severidad: 'ALTA', especialidad: 'cardiologia', mensaje: 'Paciente ID 12 (Urgencia 1) lleva >10s esperando sin doctor disponible' },
-        { patron: 'Patron5_SaturacionEspecialidad', severidad: 'MEDIA', especialidad: 'traumatologia', mensaje: '5 pacientes distintos acumulados en los últimos 20 segundos' },
-        { patron: 'Patron2_PacienteAtendidoATiempo', severidad: 'BAJA', especialidad: 'pediatria', mensaje: 'Paciente ID 8 asignado al Doctor ID 3 en 14 segundos' }
+        { EventoComplejo: 'Patron3', pacienteID: 12, especialidad: 'Cardiologia', urgencia: 5 },
+        { EventoComplejo: 'Patron5', especialidad: 'Traumatologia', totalPacientes: 5 },
+        { EventoComplejo: 'Patron2', pacienteID: 8, doctorID: 3 }
       ];
       procesarEventoComplejo(ejemplos[Math.floor(Math.random() * ejemplos.length)]);
     }
