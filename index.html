@@ -36,7 +36,7 @@
         <p id="kpi-total" class="text-3xl font-bold text-white mt-1">0</p>
       </div>
       <div class="bg-slate-900 border border-slate-800 rounded-xl p-5">
-        <p class="text-xs uppercase tracking-wider text-slate-400">Alertas Críticas (P1, P3, P4, P5)</p>
+        <p class="text-xs uppercase tracking-wider text-slate-400">Alertas Críticas (P1, P3, P4, P5, P8, P9)</p>
         <p id="kpi-criticas" class="text-3xl font-bold text-rose-400 mt-1">0</p>
       </div>
       <div class="bg-slate-900 border border-slate-800 rounded-xl p-5">
@@ -138,6 +138,12 @@
           return `Saturación en ${e.especialidad}: ${e.totalPacientes} pacientes distintos en 20s`;
         case 'Patron6':
           return `Doctor ID ${e.doctorID} (${e.especialistaEn}) lleva >40s disponible sin pacientes`;
+        case 'Patron7':
+          return `Temperatura anómala: Paciente ID ${e.pacienteID} pasó de ${e.temperaturaInicial}°C a ${e.temperaturaActual}°C en <10s`;
+        case 'Patron8':
+          return `CONSTANTES CRÍTICAS: Paciente ID ${e.pacienteID} con ${e.lecturas} lecturas críticas (SpO₂ ${e.saturacion}%, FC ${e.frecuenciaCardiaca} lpm, Temp. ${e.temperatura}°C)`;
+        case 'Patron9':
+          return `Caída progresiva de saturación: Paciente ID ${e.pacienteID} bajó de ${e.saturacionInicial}% a ${e.saturacionIntermedia}% y a ${e.saturacionFinal}% en <10s`;
         default:
           return JSON.stringify(e);
       }
@@ -147,7 +153,7 @@
       // EsperUtils añade el campo "EventoComplejo" con el nombre del patrón
       const patron = evento.EventoComplejo || 'EventoDesconocido';
       const especialidad = evento.especialidad || evento.especialistaEn || null;
-      const esCritico = ['Patron1', 'Patron3', 'Patron4', 'Patron5'].includes(patron);
+      const esCritico = ['Patron1', 'Patron3', 'Patron4', 'Patron5', 'Patron8', 'Patron9'].includes(patron);
       const mensaje = formatearMensaje(patron, evento);
       const hora = new Date().toLocaleTimeString('es-ES');
 

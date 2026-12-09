@@ -34,6 +34,9 @@ public class App {
             "@public @buseventtype create json schema "
             + "Doctor (ID_Doctor int, Especialista_en String, Disponible boolean)";
 
+    private static final String CONTEXTO_PACIENTE =
+        "@public create context Un_Paciente partition by ID_Paciente from Paciente";
+
     // EPL patterns
     enum Pattern {
 
@@ -110,7 +113,7 @@ public class App {
         + "p1.Temperatura as temperaturaInicial, "
         + "p2.Temperatura as temperaturaActual "
         + "from pattern [ "
-        + "  every p1 = Paciente(Temperatura <= 37 or Temperatura >= 35) "
+        + "  every p1 = Paciente(Temperatura <= 37 and Temperatura >= 35) "
         + "  -> p2 = Paciente( "
         + "      ID_Paciente = p1.ID_Paciente "
         + "      and (Temperatura > 37 or Temperatura < 35) "
@@ -121,14 +124,17 @@ public class App {
 
     Patron8(
         "@name('Patron8') "
+        + "context Un_Paciente "
         + "insert into Patron8 "
         + "select p.ID_Paciente as pacienteID, "
         + "p.Saturacion_Oxigeno as saturacion, "
         + "p.Frecuencia_Cardiaca as frecuenciaCardiaca, "
-        + "p.Temperatura as temperatura "
+        + "p.Temperatura as temperatura, "
+        + "count(*) as lecturas "
         + "from Paciente as p "
         + "where p.Saturacion_Oxigeno < 90 "
-        + "and p.Frecuencia_Cardiaca > 120"
+        + "and p.Frecuencia_Cardiaca > 120 "
+        + "having count(*) >= 3"
     ),
 
     Patron9(
@@ -228,6 +234,7 @@ public class App {
     // Esquemas
     EsperUtils.deployPattern(PACIENTE_SCHEMA);
     EsperUtils.deployPattern(DOCTOR_SCHEMA);
+    EsperUtils.deployPattern(CONTEXTO_PACIENTE);
 
     // Patrones: uno a uno
     for (Pattern p : Pattern.values()) {
