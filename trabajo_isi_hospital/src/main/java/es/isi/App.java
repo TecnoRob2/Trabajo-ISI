@@ -28,7 +28,7 @@ public class App {
     // Event schemas
     private static final String PACIENTE_SCHEMA =
             "@public @buseventtype create json schema "
-            + "Paciente (ID_Paciente int, Urgencia int, Estado String, Especialidad_Req String, Fecha_Visita long)";
+            + "Paciente (ID_Paciente int, Urgencia int, Estado String, Especialidad_Req String, Fecha_Visita long, Saturacion_Oxigeno int, Frecuencia_Cardiaca int, Temperatura float)";
 
     private static final String DOCTOR_SCHEMA = 
             "@public @buseventtype create json schema "
@@ -100,6 +100,55 @@ public class App {
         + "  -> (timer:interval(40 seconds) "
         + "      and not Paciente(Especialidad_Req = d.Especialista_en) "
         + "      and not Doctor(ID_Doctor = d.ID_Doctor and Disponible = false)) "
+        + "]"
+    ),
+
+    Patron7(
+        "@name('Patron7') "
+        + "insert into Patron7 "
+        + "select p1.ID_Paciente as pacienteID, "
+        + "p1.Temperatura as temperaturaInicial, "
+        + "p2.Temperatura as temperaturaActual "
+        + "from pattern [ "
+        + "  every p1 = Paciente(Temperatura <= 37 or Temperatura >= 35) "
+        + "  -> p2 = Paciente( "
+        + "      ID_Paciente = p1.ID_Paciente "
+        + "      and (Temperatura > 37 or Temperatura < 35) "
+        + "  ) "
+        + "  where timer:within(10 seconds) "
+        + "]"
+    ),
+
+    Patron8(
+        "@name('Patron8') "
+        + "insert into Patron8 "
+        + "select p.ID_Paciente as pacienteID, "
+        + "p.Saturacion_Oxigeno as saturacion, "
+        + "p.Frecuencia_Cardiaca as frecuenciaCardiaca, "
+        + "p.Temperatura as temperatura "
+        + "from Paciente as p "
+        + "where p.Saturacion_Oxigeno < 90 "
+        + "and p.Frecuencia_Cardiaca > 120"
+    ),
+
+    Patron9(
+        "@name('Patron9') "
+        + "insert into Patron9 "
+        + "select p1.ID_Paciente as pacienteID, "
+        + "p1.Saturacion_Oxigeno as saturacionInicial, "
+        + "p2.Saturacion_Oxigeno as saturacionIntermedia, "
+        + "p3.Saturacion_Oxigeno as saturacionFinal "
+        + "from pattern [ "
+        + "  every p1 = Paciente "
+        + "  -> p2 = Paciente( "
+        + "      ID_Paciente = p1.ID_Paciente "
+        + "      and Saturacion_Oxigeno < p1.Saturacion_Oxigeno "
+        + "  ) "
+        + "  -> p3 = Paciente( "
+        + "      ID_Paciente = p1.ID_Paciente "
+        + "      and Saturacion_Oxigeno < p2.Saturacion_Oxigeno "
+        + "  ) "
+        + "  where timer:within(10 seconds) "
         + "]"
     );
 
