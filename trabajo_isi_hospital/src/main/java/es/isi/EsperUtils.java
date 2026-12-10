@@ -41,6 +41,18 @@ public class EsperUtils {
         }
     }
 
+    public static void guardarEventoSimpleBD(String tipoEvento, String jsonPayload) {
+        String sql = "INSERT INTO eventos_simples (tipo_evento, payload_json) VALUES (?, ?)";
+        try (java.sql.Connection conn = java.sql.DriverManager.getConnection(DB_URL, DB_USER, DB_PASS);
+            java.sql.PreparedStatement pstmt = conn.prepareStatement(sql)) {
+            pstmt.setString(1, tipoEvento);
+            pstmt.setString(2, jsonPayload);
+            pstmt.executeUpdate();
+        } catch (Exception e) {
+            System.err.println("Error guardando evento simple en BD: " + e.getMessage());
+        }
+    }
+
     public static void init() throws Exception {
         TimeZone.setDefault(TimeZone.getTimeZone("GMT"));
 

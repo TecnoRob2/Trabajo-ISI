@@ -272,13 +272,12 @@ public class App {
     private void processMessage(String message) {
 
         try {
-
             JSONObject json = new JSONObject(message);
-
             String eventTypeName = json.getString("EventTypeName");
 
-            EsperUtils.sendEventTyped(
-                    json.toString(), eventTypeName);
+            EsperUtils.guardarEventoSimpleBD(eventTypeName, json.toString());
+
+            EsperUtils.sendEventTyped(json.toString(), eventTypeName);
 
         } catch (Exception e) {
 
