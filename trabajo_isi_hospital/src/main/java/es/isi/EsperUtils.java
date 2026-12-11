@@ -53,22 +53,15 @@ public class EsperUtils {
         String sql = "INSERT INTO eventos_simples (tipo_evento, payload_json) VALUES (?, ?)";
         try (java.sql.Connection conn = java.sql.DriverManager.getConnection(DB_URL, DB_USER, DB_PASS);
             java.sql.PreparedStatement pstmt = conn.prepareStatement(sql)) {
-<<<<<<< HEAD
-                pstmt.setString(1, tipoEvento);
-                pstmt.setString(2, jsonPayload);
-                pstmt.executeUpdate();
-=======
             pstmt.setString(1, tipoEvento);
             pstmt.setString(2, jsonPayload);
             pstmt.executeUpdate();
->>>>>>> 979326a817b4f1579a7ef4efe0988f0d4d7c54ab
         } catch (Exception e) {
             System.err.println("Error guardando evento simple en BD: " + e.getMessage());
         }
     }
 
-<<<<<<< HEAD
-    //Para API REST
+    // Para API REST: eventos complejos, con filtro opcional por patron
     public static JSONArray leerEventosComplejosBD(String patron, int limit) throws java.sql.SQLException {
         String sql = (patron == null || patron.isBlank())
             ? "SELECT patron, payload_json FROM eventos_complejos ORDER BY id DESC LIMIT ?"
@@ -127,8 +120,6 @@ public class EsperUtils {
         return result;
     }
 
-=======
->>>>>>> 979326a817b4f1579a7ef4efe0988f0d4d7c54ab
     public static void init() throws Exception {
         TimeZone.setDefault(TimeZone.getTimeZone("GMT"));
 
