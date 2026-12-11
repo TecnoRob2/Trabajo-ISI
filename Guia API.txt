@@ -1,0 +1,30 @@
+Tras ejecutar solo el App.java, en una cmd, sin cambiar de directorio ni nada
+
+# ===== VER SI LA API ESTA ACTIVA =====
+curl http://localhost:7070/health
+
+# ===== EVENTOS COMPLEJOS =====
+# Todos (ultimos 50 por defecto)
+curl "http://localhost:7070/eventos-complejos"
+
+# Todos, con limite
+curl "http://localhost:7070/eventos-complejos?limit=10"
+
+# Un patron concreto (Patron1 ... Patron9)
+curl "http://localhost:7070/eventos-complejos?patron=Patron3"
+
+# Un patron concreto, con limite
+curl "http://localhost:7070/eventos-complejos?patron=Patron3&limit=10"
+
+# ===== EVENTOS SIMPLES =====
+# Todos (ultimos 50 por defecto)
+curl "http://localhost:7070/eventos-simples"
+
+# Todos, con limite
+curl "http://localhost:7070/eventos-simples?limit=10"
+
+# Solo pacientes
+curl "http://localhost:7070/eventos-simples?tipo=Paciente"
+
+# Solo doctores, con limite
+curl "http://localhost:7070/eventos-simples?tipo=Doctor&limit=10"

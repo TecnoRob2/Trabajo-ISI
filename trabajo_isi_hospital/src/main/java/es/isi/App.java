@@ -183,7 +183,9 @@ public class App {
         configureOutput();
 
         configureEsper();
-
+        
+        new ApiServer(7070).start(); // Inicia la api
+        
         consumeMessages();
     }
 
