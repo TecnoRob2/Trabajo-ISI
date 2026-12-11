@@ -53,9 +53,6 @@ public class EsperUtils {
         String sql = "INSERT INTO eventos_simples (tipo_evento, payload_json) VALUES (?, ?)";
         try (java.sql.Connection conn = java.sql.DriverManager.getConnection(DB_URL, DB_USER, DB_PASS);
             java.sql.PreparedStatement pstmt = conn.prepareStatement(sql)) {
-                pstmt.setString(1, tipoEvento);
-                pstmt.setString(2, jsonPayload);
-                pstmt.executeUpdate();
             pstmt.setString(1, tipoEvento);
             pstmt.setString(2, jsonPayload);
             pstmt.executeUpdate();
@@ -64,7 +61,7 @@ public class EsperUtils {
         }
     }
 
-    //Para API REST
+    // Para API REST: eventos complejos, con filtro opcional por patron
     public static JSONArray leerEventosComplejosBD(String patron, int limit) throws java.sql.SQLException {
         String sql = (patron == null || patron.isBlank())
             ? "SELECT patron, payload_json FROM eventos_complejos ORDER BY id DESC LIMIT ?"
